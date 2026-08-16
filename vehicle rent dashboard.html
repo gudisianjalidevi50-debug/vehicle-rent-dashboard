@@ -1,0 +1,790 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Vehicle Rental Dashboard</title>
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:Arial,sans-serif;
+}
+
+body{
+    background:#f4f6f9;
+    color:#222;
+}
+
+.sidebar{
+    position:fixed;
+    width:230px;
+    height:100vh;
+    background:#1e293b;
+    color:white;
+    padding:25px 15px;
+}
+
+.logo{
+    text-align:center;
+    font-size:24px;
+    font-weight:bold;
+    margin-bottom:35px;
+}
+
+.menu{
+    list-style:none;
+}
+
+.menu li{
+    padding:14px;
+    margin:8px 0;
+    cursor:pointer;
+    border-radius:8px;
+}
+
+.menu li:hover,
+.menu .active{
+    background:#2563eb;
+}
+
+.main{
+    margin-left:230px;
+    padding:25px;
+}
+
+.header{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-bottom:25px;
+}
+
+.header h1{
+    font-size:28px;
+}
+
+.user{
+    background:white;
+    padding:10px 18px;
+    border-radius:8px;
+    box-shadow:0 2px 8px #ddd;
+}
+
+.stats{
+    display:grid;
+    grid-template-columns:repeat(4,1fr);
+    gap:20px;
+    margin-bottom:30px;
+}
+
+.stat{
+    background:white;
+    padding:22px;
+    border-radius:12px;
+    box-shadow:0 2px 8px #ddd;
+}
+
+.stat h3{
+    color:#666;
+    font-size:15px;
+}
+
+.stat p{
+    font-size:30px;
+    font-weight:bold;
+    margin-top:10px;
+    color:#2563eb;
+}
+
+.section{
+    background:white;
+    padding:22px;
+    border-radius:12px;
+    box-shadow:0 2px 8px #ddd;
+    margin-bottom:25px;
+}
+
+.section-title{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-bottom:20px;
+}
+
+button{
+    border:none;
+    background:#2563eb;
+    color:white;
+    padding:10px 18px;
+    border-radius:7px;
+    cursor:pointer;
+}
+
+button:hover{
+    background:#1d4ed8;
+}
+
+.search-box{
+    display:flex;
+    gap:10px;
+    margin-bottom:20px;
+}
+
+input,select{
+    padding:11px;
+    border:1px solid #ddd;
+    border-radius:7px;
+    outline:none;
+}
+
+.search-box input{
+    flex:1;
+}
+
+.vehicles{
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:20px;
+}
+
+.vehicle{
+    border:1px solid #ddd;
+    border-radius:10px;
+    padding:15px;
+}
+
+.vehicle-img{
+    height:140px;
+    background:#e5e7eb;
+    border-radius:8px;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    font-size:55px;
+    margin-bottom:12px;
+}
+
+.vehicle h3{
+    margin-bottom:7px;
+}
+
+.price{
+    color:#2563eb;
+    font-weight:bold;
+    margin:8px 0;
+}
+
+.available{
+    color:green;
+}
+
+.rented{
+    color:red;
+}
+
+table{
+    width:100%;
+    border-collapse:collapse;
+}
+
+th,td{
+    padding:13px;
+    text-align:left;
+    border-bottom:1px solid #ddd;
+}
+
+th{
+    background:#f1f5f9;
+}
+
+.status{
+    padding:5px 10px;
+    border-radius:15px;
+    font-size:12px;
+}
+
+.status.active{
+    background:#dcfce7;
+    color:green;
+}
+
+.status.pending{
+    background:#fef3c7;
+    color:#92400e;
+}
+
+.modal{
+    display:none;
+    position:fixed;
+    inset:0;
+    background:rgba(0,0,0,.5);
+    justify-content:center;
+    align-items:center;
+}
+
+.modal-content{
+    background:white;
+    width:400px;
+    padding:25px;
+    border-radius:12px;
+}
+
+.modal-content h2{
+    margin-bottom:20px;
+}
+
+.form-group{
+    margin-bottom:15px;
+}
+
+.form-group label{
+    display:block;
+    margin-bottom:6px;
+}
+
+.form-group input,
+.form-group select{
+    width:100%;
+}
+
+.close{
+    float:right;
+    cursor:pointer;
+    font-size:22px;
+}
+
+@media(max-width:900px){
+    .stats{
+        grid-template-columns:repeat(2,1fr);
+    }
+
+    .vehicles{
+        grid-template-columns:repeat(2,1fr);
+    }
+}
+
+@media(max-width:600px){
+    .sidebar{
+        width:65px;
+        padding:15px 5px;
+    }
+
+    .logo{
+        font-size:18px;
+    }
+
+    .menu li{
+        font-size:0;
+        text-align:center;
+    }
+
+    .menu li:first-letter{
+        font-size:18px;
+    }
+
+    .main{
+        margin-left:65px;
+        padding:15px;
+    }
+
+    .stats,
+    .vehicles{
+        grid-template-columns:1fr;
+    }
+
+    table{
+        font-size:12px;
+    }
+
+    .header h1{
+        font-size:20px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<!-- SIDEBAR -->
+<div class="sidebar">
+    <div class="logo">🚗 RentGo</div>
+
+    <ul class="menu">
+        <li class="active">🏠 Dashboard</li>
+        <li>🚘 Vehicles</li>
+        <li>📅 Bookings</li>
+        <li>👥 Customers</li>
+        <li>💰 Payments</li>
+        <li>⚙️ Settings</li>
+    </ul>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+
+    <div class="header">
+        <h1>Vehicle Rental Dashboard</h1>
+        <div class="user">👤 Admin</div>
+    </div>
+
+    <!-- STATISTICS -->
+    <div class="stats">
+
+        <div class="stat">
+            <h3>Total Vehicles</h3>
+            <p id="totalVehicles">6</p>
+        </div>
+
+        <div class="stat">
+            <h3>Available</h3>
+            <p id="availableVehicles">4</p>
+        </div>
+
+        <div class="stat">
+            <h3>Rented</h3>
+            <p id="rentedVehicles">2</p>
+        </div>
+
+        <div class="stat">
+            <h3>Total Revenue</h3>
+            <p id="revenue">₹12,500</p>
+        </div>
+
+    </div>
+
+    <!-- VEHICLES -->
+    <div class="section">
+
+        <div class="section-title">
+            <h2>Available Vehicles</h2>
+            <button onclick="openModal()">+ Add Vehicle</button>
+        </div>
+
+        <div class="search-box">
+            <input type="text" id="search" placeholder="Search vehicle..."
+                   onkeyup="filterVehicles()">
+
+            <select id="category" onchange="filterVehicles()">
+                <option value="all">All Categories</option>
+                <option value="Car">Car</option>
+                <option value="SUV">SUV</option>
+                <option value="Bike">Bike</option>
+            </select>
+        </div>
+
+        <div class="vehicles" id="vehicleList"></div>
+
+    </div>
+
+    <!-- BOOKINGS -->
+    <div class="section">
+
+        <div class="section-title">
+            <h2>Recent Bookings</h2>
+            <button onclick="bookVehicle()">+ New Booking</button>
+        </div>
+
+        <table>
+
+            <thead>
+                <tr>
+                    <th>Customer</th>
+                    <th>Vehicle</th>
+                    <th>Date</th>
+                    <th>Amount</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+
+            <tbody id="bookingTable">
+
+                <tr>
+                    <td>Rahul</td>
+                    <td>BMW X5</td>
+                    <td>13 Aug 2026</td>
+                    <td>₹3,500</td>
+                    <td>
+                        <span class="status active">Active</span>
+                    </td>
+                </tr>
+
+                <tr>
+                    <td>Priya</td>
+                    <td>Honda City</td>
+                    <td>12 Aug 2026</td>
+                    <td>₹2,500</td>
+                    <td>
+                        <span class="status pending">Pending</span>
+                    </td>
+                </tr>
+
+                <tr>
+                    <td>Arjun</td>
+                    <td>Royal Enfield</td>
+                    <td>10 Aug 2026</td>
+                    <td>₹1,500</td>
+                    <td>
+                        <span class="status active">Active</span>
+                    </td>
+                </tr>
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>
+
+<!-- ADD VEHICLE MODAL -->
+<div class="modal" id="modal">
+
+    <div class="modal-content">
+
+        <span class="close" onclick="closeModal()">×</span>
+
+        <h2>Add Vehicle</h2>
+
+        <div class="form-group">
+            <label>Vehicle Name</label>
+            <input type="text" id="vehicleName"
+                   placeholder="Example: Toyota Fortuner">
+        </div>
+
+        <div class="form-group">
+            <label>Category</label>
+
+            <select id="vehicleCategory">
+                <option value="Car">Car</option>
+                <option value="SUV">SUV</option>
+                <option value="Bike">Bike</option>
+            </select>
+
+        </div>
+
+        <div class="form-group">
+            <label>Price Per Day</label>
+            <input type="number" id="vehiclePrice"
+                   placeholder="Example: 2500">
+        </div>
+
+        <button onclick="addVehicle()">Add Vehicle</button>
+
+    </div>
+
+</div>
+
+<script>
+
+let vehicles = [
+
+    {
+        name:"BMW X5",
+        category:"SUV",
+        price:3500,
+        status:"Rented",
+        icon:"🚙"
+    },
+
+    {
+        name:"Honda City",
+        category:"Car",
+        price:2500,
+        status:"Available",
+        icon:"🚗"
+    },
+
+    {
+        name:"Toyota Fortuner",
+        category:"SUV",
+        price:3000,
+        status:"Available",
+        icon:"🚙"
+    },
+
+    {
+        name:"Royal Enfield",
+        category:"Bike",
+        price:1500,
+        status:"Rented",
+        icon:"🏍️"
+    },
+
+    {
+        name:"Hyundai Creta",
+        category:"SUV",
+        price:2200,
+        status:"Available",
+        icon:"🚘"
+    },
+
+    {
+        name:"Honda Activa",
+        category:"Bike",
+        price:800,
+        status:"Available",
+        icon:"🛵"
+    }
+
+];
+
+function displayVehicles(list = vehicles){
+
+    const container =
+        document.getElementById("vehicleList");
+
+    container.innerHTML = "";
+
+    list.forEach((vehicle,index)=>{
+
+        container.innerHTML += `
+
+        <div class="vehicle">
+
+            <div class="vehicle-img">
+                ${vehicle.icon}
+            </div>
+
+            <h3>${vehicle.name}</h3>
+
+            <p>Category: ${vehicle.category}</p>
+
+            <p class="price">
+                ₹${vehicle.price} / day
+            </p>
+
+            <p class="${vehicle.status === "Available"
+                ? "available"
+                : "rented"}">
+
+                ${vehicle.status}
+
+            </p>
+
+            <br>
+
+            ${
+                vehicle.status === "Available"
+                ?
+                `<button onclick="rentVehicle(${index})">
+                    Rent Now
+                </button>`
+                :
+                `<button disabled>
+                    Currently Rented
+                </button>`
+            }
+
+            <button
+                onclick="deleteVehicle(${index})"
+                style="background:#dc2626;margin-left:5px">
+
+                Delete
+
+            </button>
+
+        </div>
+
+        `;
+
+    });
+
+    updateStats();
+}
+
+function filterVehicles(){
+
+    const search =
+        document.getElementById("search")
+        .value.toLowerCase();
+
+    const category =
+        document.getElementById("category").value;
+
+    const filtered = vehicles.filter(vehicle => {
+
+        const matchName =
+            vehicle.name.toLowerCase()
+            .includes(search);
+
+        const matchCategory =
+            category === "all" ||
+            vehicle.category === category;
+
+        return matchName && matchCategory;
+
+    });
+
+    displayVehicles(filtered);
+}
+
+function rentVehicle(index){
+
+    if(vehicles[index].status === "Available"){
+
+        vehicles[index].status = "Rented";
+
+        alert(
+            vehicles[index].name +
+            " has been rented successfully!"
+        );
+
+        displayVehicles();
+
+    }
+
+}
+
+function deleteVehicle(index){
+
+    if(confirm("Delete this vehicle?")){
+
+        vehicles.splice(index,1);
+
+        displayVehicles();
+
+    }
+
+}
+
+function updateStats(){
+
+    const total = vehicles.length;
+
+    const available =
+        vehicles.filter(v =>
+            v.status === "Available").length;
+
+    const rented =
+        vehicles.filter(v =>
+            v.status === "Rented").length;
+
+    document.getElementById("totalVehicles")
+        .innerText = total;
+
+    document.getElementById("availableVehicles")
+        .innerText = available;
+
+    document.getElementById("rentedVehicles")
+        .innerText = rented;
+
+}
+
+function openModal(){
+
+    document.getElementById("modal")
+        .style.display = "flex";
+
+}
+
+function closeModal(){
+
+    document.getElementById("modal")
+        .style.display = "none";
+
+}
+
+function addVehicle(){
+
+    const name =
+        document.getElementById("vehicleName").value;
+
+    const category =
+        document.getElementById("vehicleCategory").value;
+
+    const price =
+        document.getElementById("vehiclePrice").value;
+
+    if(name === "" || price === ""){
+
+        alert("Please fill all fields");
+
+        return;
+
+    }
+
+    let icon = "🚗";
+
+    if(category === "SUV")
+        icon = "🚙";
+
+    if(category === "Bike")
+        icon = "🏍️";
+
+    vehicles.push({
+
+        name:name,
+        category:category,
+        price:Number(price),
+        status:"Available",
+        icon:icon
+
+    });
+
+    document.getElementById("vehicleName").value = "";
+    document.getElementById("vehiclePrice").value = "";
+
+    closeModal();
+
+    displayVehicles();
+
+    alert("Vehicle added successfully!");
+
+}
+
+function bookVehicle(){
+
+    const customer =
+        prompt("Enter customer name:");
+
+    if(!customer) return;
+
+    const vehicle =
+        prompt("Enter vehicle name:");
+
+    if(!vehicle) return;
+
+    const amount =
+        prompt("Enter rental amount:");
+
+    if(!amount) return;
+
+    const table =
+        document.getElementById("bookingTable");
+
+    const row =
+        table.insertRow();
+
+    row.innerHTML = `
+
+        <td>${customer}</td>
+
+        <td>${vehicle}</td>
+
+        <td>${new Date().toLocaleDateString()}</td>
+
+        <td>₹${amount}</td>
+
+        <td>
+            <span class="status active">
+                Active
+            </span>
+        </td>
+
+    `;
+
+    alert("Booking added successfully!");
+
+}
+
+/* INITIAL DISPLAY */
+
+displayVehicles();
+
+</script>
+
+</body>
+</html>
